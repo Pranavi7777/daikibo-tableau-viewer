@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | Tableau Viewer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Tableau Work Viewer</h1>
+      <p class="muted">Secure dashboard access for registered users</p>
+    </div>
+    <div class="topbar-actions">
+      <span class="muted">Signed in as <strong>{{ current_user }}</strong></span>
+      <form method="post" action="{{ url_for('logout') }}">
+        <button type="submit" class="link-button">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="alerts">
+        {% for category, message in messages %}
+          <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="content">
+    <section class="panel">
+      <h2>Workbook</h2>
+      {% if workbook_exists %}
+        <p>Your packaged workbook is available: <strong>{{ workbook_name }}</strong></p>
+        <a class="button-link" href="{{ url_for('download_workbook') }}">Download Workbook</a>
+      {% else %}
+        <p class="muted">Workbook file not found at project root.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Embedded Tableau View</h2>
+      {% if tableau_url %}
+        <div class="embed-wrap">
+          <iframe src="{{ tableau_url }}" title="Tableau Dashboard" loading="lazy"></iframe>
+        </div>
+      {% else %}
+        <p class="muted">Set <code>TABLEAU_VIEW_URL</code> to a Tableau Public/Server URL to embed an interactive view here.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Local Preview Images</h2>
+      {% if previews %}
+        <div class="gallery">
+          {% for image in previews %}
+            <figure>
+              <img src="{{ url_for('preview_image', filename=image) }}" alt="{{ image }}">
+              <figcaption>{{ image }}</figcaption>
+            </figure>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="muted">Add PNG/JPG files to the <code>images/</code> folder to preview your Tableau sheets here.</p>
+      {% endif %}
+    </section>
+  </main>
+</body>
+</html>
